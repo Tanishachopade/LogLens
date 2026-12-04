@@ -83,3 +83,16 @@ Entries are added as phases land; see `SPEC.md` for scope.
   either.
 - **Why:** `ANN` enforces the "type hints everywhere" rule automatically
   instead of relying on review.
+
+### D10. Cap `opentelemetry-api` below 1.46
+- **Chosen:** `opentelemetry-api<1.46` in `pyproject.toml`.
+- **Context:** FastAPI 0.165.1 depends on `opentelemetry-api`. Version 1.46.0
+  was released between the local setup and the first CI run. It changed
+  `get_logger()`, so FastAPI raises a `TypeError` on every request. The first CI
+  run failed for this reason. Installing 1.46.0 locally reproduced the failure.
+- **Alternatives:** upgrade FastAPI (no newer release exists); pin every
+  package with a lock file.
+- **Why:** a one-line cap on a package FastAPI already installs is the smallest
+  fix. Remove it when a FastAPI release supports 1.46+. A full lock file
+  would prevent this whole class of surprise. It would need a new tool, so it
+  has not been added.
