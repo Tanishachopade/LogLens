@@ -1,0 +1,45 @@
+[project]
+name = "loglens"
+version = "0.1.0"
+description = "Single-node log ingestion, search and alerting service"
+requires-python = ">=3.12,<3.13"
+# Only the dependencies needed so far. Later phases add the remaining
+# packages from the agreed stack (Streamlit, Plotly) when they are used.
+dependencies = [
+    "fastapi>=0.165,<1",
+    "uvicorn>=0.55,<1",
+    "pydantic>=2.14,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "alembic>=1.20,<2",
+    "psycopg[binary]>=3.3,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2,<10",
+    "httpx>=0.29,<1",  # required by FastAPI's TestClient
+    "ruff>=0.17,<0.18",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["loglens*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, UP: modern syntax,
+# B: likely bugs, ANN: enforce the "type hints everywhere" rule.
+select = ["E", "F", "I", "UP", "B", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+# Alembic generates these files; their signatures are fixed by Alembic.
+"loglens/db/migrations/*" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
